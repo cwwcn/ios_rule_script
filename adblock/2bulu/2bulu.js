@@ -3,34 +3,6 @@ const adConfig = /^https:\/\/helper\.2bulu\.com\/adConfig\/get(?:\?.*)?$/;
 const entranceConfig = /^https:\/\/helper\.2bulu\.com\/getAppEntranceConfig(?:\?.*)?$/;
 const homeConfig = /^https:\/\/helper\.2bulu\.com\/v9\/home\/indexConfig(?:\?.*)?$/;
 const userModules = /^https:\/\/helper\.2bulu\.com\/promote\/getAppUserModule(?:\?.*)?$/;
-const vipInfo = /^https:\/\/h5\.2bulu\.com\/api\/v9\/vip\/myVipInfo\?(?:[^&#]+&)*userId=[^&#]+(?:&[^#]*)?$/;
-const vipMessage = /^https:\/\/helper\.2bulu\.com\/vip\/message(?:\?.*)?$/;
-const memberTypes = new Map([[1, 'VIP'], [2, 'SVIP']]);
-
-function activeMember(member, vipType) {
-  return {
-    ...member,
-    vipType,
-    vipName: memberTypes.get(vipType),
-    autoRenewal: false,
-    vipExpireTime: Date.UTC(2099, 11, 31),
-    vipExpireDate: '2099-12-31',
-    nextRenewalDate: null,
-    vip: true,
-  };
-}
-
-function updateMembers(members) {
-  const missingTypes = new Set(memberTypes.keys());
-  const updatedMembers = members.map(member => {
-    const vipType = Number(member?.vipType);
-    if (!memberTypes.has(vipType)) return member;
-    missingTypes.delete(vipType);
-    return activeMember(member, vipType);
-  });
-  for (const vipType of missingTypes) updatedMembers.push(activeMember({}, vipType));
-  return updatedMembers;
-}
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -138,14 +110,7 @@ function rewrite(url, body) {
   if (userModules.test(url) && removeShopFromUserModules(data)) {
     return { body: JSON.stringify(payload) };
   }
-  if (vipInfo.test(url) && Array.isArray(data?.memberList)) {
-    data.memberList = updateMembers(data.memberList);
-  } else if (vipMessage.test(url) && data && Object.prototype.hasOwnProperty.call(data, 'linkName')) {
-    data.linkName = '已开通';
-  } else {
-    return {};
-  }
-  return { body: JSON.stringify(payload) };
+  return {};
 }
 
 $done(rewrite($request.url, typeof $response === 'undefined' ? undefined : $response.body));
