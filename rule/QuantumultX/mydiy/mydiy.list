@@ -25,15 +25,6 @@ HOST-SUFFIX,ourbits.club,DIRECT
 HOST-SUFFIX,piggo.me,DIRECT
 HOST-SUFFIX,totheglory.im,DIRECT
 HOST-SUFFIX,hhanclub.net,DIRECT
-# 微软签到的
-HOST-SUFFIX,microsoft.com,DIRECT
-HOST-SUFFIX,live.com,DIRECT
-HOST-SUFFIX,bing.com,DIRECT
-HOST-SUFFIX,prod.rewardsplatform.microsoft.com,DIRECT
-HOST-SUFFIX,hotapi.nntool.cc,DIRECT
-HOST-SUFFIX,hot.baiwumm.com,DIRECT
-HOST-SUFFIX,cnxiaobai.com,DIRECT
-HOST-SUFFIX,disp-qryapi.3g.qq.com,DIRECT
 # garmin总是因为这个失败
 HOST-SUFFIX,amazonaws.com,DIRECT
 # 公益站
