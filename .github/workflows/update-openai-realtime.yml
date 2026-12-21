@@ -1,0 +1,44 @@
+name: Update OpenAI Realtime rules
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: openai-realtime-rules
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Generate Quantumult X rules
+        shell: bash
+        run: |
+          feed="$(mktemp)"
+          trap 'rm -f "$feed"' EXIT
+          curl --fail --silent --show-error --location --retry 3 --max-time 30 \
+            https://openai.com/chatgpt-voice.json --output "$feed"
+          python3 script/openai_realtime/update_rules.py < "$feed"
+      - name: Publish changed rules
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          rules=rule/QuantumultX/OpenAI/OpenAI-Realtime.list
+          if git diff --quiet -- "$rules"; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$rules"
+          git commit -m 'Update OpenAI Realtime IP rules'
+          git pull --rebase origin "$DEFAULT_BRANCH"
+          git push origin "HEAD:$DEFAULT_BRANCH"
